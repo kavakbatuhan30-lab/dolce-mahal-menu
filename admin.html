@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Dolce Mahal Gestion</title>
+<meta name="theme-color" content="#0f0e0d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work tool for the restaurant team: calm, fast, thumb-sized
+   IDEA   the menu's own black-and-gold, turned into a control sheet: one row per dish, price field + stock switch
+   PICTURE the list itself, opening on the current tab, live
+   COLOUR near-black ground, warm white ink, gold for prices and focus, olive for "disponible", red for "épuisé"
+   TYPE   Montserrat, same as the menu
+   LAYOUT one column max 640px: sticky header with tabs + search, sections of rows, toast at the bottom */
+:root{color-scheme:dark;--bg:#1c1814;--bg2:#241f1a;--card:#2b251f;--line:#3d352c;--ink:#f6f1ea;--mut:#b0a493;--gold:#d6b58c;--ok:#8fb36a;--no:#d9705f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Montserrat,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.login{min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+.login form{width:min(100%,360px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px;text-align:center}
+.brand{font-weight:600;letter-spacing:.16em;font-size:22px}
+.brand span{display:block;font-weight:400;font-size:12px;letter-spacing:.42em;color:var(--mut);margin-top:2px}
+.login p{color:var(--mut);font-size:14px;margin:14px 0 18px}
+.login input{width:100%;height:54px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);text-align:center;font-size:24px;letter-spacing:.3em}
+.btn{height:48px;border-radius:12px;border:0;background:var(--gold);color:#16120b;font-weight:700;padding:0 18px}
+.login .btn{width:100%;margin-top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.err{color:var(--no);font-size:14px;min-height:20px;margin-top:10px}
+header{position:sticky;top:0;z-index:10;background:rgba(15,14,13,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 8px}
+.top h1{margin:0;font-size:17px;font-weight:700}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-weight:500}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.live.on i{background:var(--ok);box-shadow:0 0 0 3px rgba(143,179,106,.25)}
+.top-r{display:flex;gap:8px;align-items:center}
+.lnk{white-space:nowrap;height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.tabs{display:flex;gap:6px;padding:4px 0 8px}
+.tabs button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-weight:600;font-size:14px;white-space:nowrap;padding:0 4px}
+.tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#16120b}
+.tools{display:flex;gap:8px;padding:0 0 10px}
+.tools input{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:0 12px;font-size:16px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);white-space:nowrap}
+.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.sum{font-size:13px;color:var(--mut);padding:0 0 10px}
+section{padding:18px 0 6px}
+section h2{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.nm{font-weight:600;font-size:15px;line-height:1.25}
+.df{font-size:13px;color:var(--mut);margin-top:2px}
+.df b{color:var(--gold);font-weight:600}
+.pr{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg2);height:44px;padding:0 10px 0 4px}
+.pr.chg{border-color:var(--gold)}
+.pr input{width:4.6em;border:0;background:none;text-align:right;font-size:16px;font-variant-numeric:tabular-nums;padding:0 4px;height:42px}
+.pr input:focus{outline:none}
+.pr span{color:var(--mut);font-size:15px}
+.sw{height:44px;min-width:112px;border-radius:22px;border:1px solid rgba(143,179,106,.5);background:rgba(143,179,106,.14);color:#cfe3b7;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;padding:0 14px 0 8px}
+.sw i{width:26px;height:26px;border-radius:50%;background:var(--ok);flex:none}
+.sw[aria-checked=false]{border-color:rgba(217,112,95,.55);background:rgba(217,112,95,.12);color:#f0b3a8;flex-direction:row-reverse;padding:0 8px 0 14px}
+.sw[aria-checked=false] i{background:var(--no)}
+.sw:disabled{opacity:.5}
+.row.out .nm{color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:40px 0}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:#f4efe6;color:#15120d;font-weight:600;font-size:14px;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:.25s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.bad{background:var(--no);color:#fff}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:28px 0 calc(40px + env(safe-area-inset-bottom))}
+@media(max-width:400px){.sw{min-width:0;padding-right:10px}.sw[aria-checked=false]{padding-left:10px}.tabs button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="menu-data.js"></script>
+<script>
+{
+const SB_URL='https://zngngfuxutvqpsiqwxxd.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuZ25nZnV4dXR2cXBzaXF3eHhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyODE2MjgsImV4cCI6MjExMjg1NzYyOH0.rXyKsS7EV66oS_bH0vgtskpJ1Q6lEGhbHzEXka_0DfU',RID='dolce-mahal';
+const MODES=[['dinner','Salé',DIN],['dessert','Desserts',DES],['drinks','Boissons',DRK]];
+const SOLD=new Set(),PRICE=new Map();
+let PIN='',tab='dessert',q='',onlyOut=false,isLive=false;
+try{PIN=localStorage.getItem('dm-admin-pin')||''}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fr=p=>p==null?'':(+p).toFixed(2).replace('.',',');
+const H=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
+async function rpc(fn,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:H(),body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());const x=await r.text();return x?JSON.parse(x):null}
+function applyRow(x){x.sold_out?SOLD.add(x.item_id):SOLD.delete(x.item_id);x.price!=null?PRICE.set(x.item_id,+x.price):PRICE.delete(x.item_id)}
+async function load(){const r=await fetch(`${SB_URL}/rest/v1/menu_status?restaurant=eq.${RID}&select=item_id,sold_out,price`,{headers:H()});if(!r.ok)throw new Error('load');const rows=await r.json();SOLD.clear();PRICE.clear();rows.forEach(applyRow)}
+let tt=0;
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='toast show'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>{t.className='toast'+(bad?' bad':'')},2200)}
+
+function loginView(msg){
+ $('#app').innerHTML=`<div class="login"><form id="lf"><div class="brand">DOLCE<span>MAHAL</span></div><p>Gestion du menu : prix et disponibilité des plats.</p><label for="pin" class="sr">Code</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" maxlength="12"><button class="btn" type="submit">Se connecter</button><div class="err" id="lerr">${esc(msg||'')}</div></form></div>`;
+ $('#pin').focus();
+}
+function rowsFor(ss){
+ const k=q.trim().toLowerCase();
+ return ss.map(s=>{
+  let items=(s.items||[]).filter(it=>!k||it.n.toLowerCase().includes(k));
+  if(onlyOut)items=items.filter(it=>SOLD.has(it.id));
+  if(!items.length)return '';
+  return `<section><h2>${esc(SEC[s.id]?SEC[s.id][0]:s.id)}</h2>${items.map(it=>{
+   const out=SOLD.has(it.id),cur=PRICE.has(it.id)?PRICE.get(it.id):it.p,chg=PRICE.has(it.id)&&PRICE.get(it.id)!==it.p;
+   const price=it.p==null&&!PRICE.has(it.id)?`<div class="pr"><input data-id="${it.id}" data-def="" inputmode="decimal" placeholder="—" aria-label="Prix ${esc(it.n)}"><span>€</span></div>`
+    :`<div class="pr${chg?' chg':''}"><input data-id="${it.id}" data-def="${it.p==null?'':it.p}" inputmode="decimal" value="${fr(cur)}" aria-label="Prix ${esc(it.n)}"><span>€</span></div>`;
+   return `<div class="row${out?' out':''}"><div><div class="nm">${esc(it.n)}</div>${chg?`<div class="df">Prix carte : ${fr(it.p)} € · <b>modifié</b></div>`:''}</div>${price}<button class="sw" role="switch" aria-checked="${!out}" data-sw="${it.id}" aria-label="${esc(it.n)} disponible"><i></i>${out?'Épuisé':'Disponible'}</button></div>`}).join('')}</section>`;
+ }).join('');
+}
+function buildRows(){
+ const k=q.trim().toLowerCase();
+ return BUILD.map(g=>{
+  let os=g.o.filter(o=>!k||o.toLowerCase().includes(k));
+  if(onlyOut)os=os.filter(o=>SOLD.has(optId(g.k,o)));
+  if(!os.length)return '';
+  return `<section><h2>Composez · ${esc(g.t[0])}</h2>${os.map(o=>{const id=optId(g.k,o),out=SOLD.has(id);
+   return `<div class="row${out?' out':''}"><div><div class="nm">${esc(o.charAt(0).toUpperCase()+o.slice(1))}</div></div><span></span><button class="sw" role="switch" aria-checked="${!out}" data-sw="${id}" aria-label="${esc(o)} disponible"><i></i>${out?'Épuisé':'Disponible'}</button></div>`}).join('')}</section>`;
+ }).join('');
+}
+function view(){
+ const m=MODES.find(x=>x[0]===tab);
+ const nOut=[...SOLD].length;
+ let body=rowsFor(m[2]);if(tab==='dessert')body+=buildRows();
+ const keepFocus=document.activeElement&&document.activeElement.id==='q';
+ $('#app').innerHTML=`<header><div class="wrap"><div class="top"><div><h1>Gestion du menu</h1><span class="live${isLive?' on':''}"><i></i>${isLive?'En direct':'Connexion…'}</span></div><div class="top-r"><a class="lnk" href="./" target="_blank" rel="noopener">Voir le menu</a><button class="lnk" id="out">Quitter</button></div></div>
+ <div class="tabs" role="group" aria-label="Carte">${MODES.map(x=>`<button data-tab="${x[0]}" aria-pressed="${x[0]===tab}">${x[1]}</button>`).join('')}</div>
+ <div class="tools"><input id="q" type="search" placeholder="Chercher un plat" value="${esc(q)}" autocomplete="off"><label class="chk"><input type="checkbox" id="oo"${onlyOut?' checked':''}>Épuisés</label></div>
+ <div class="sum">${nOut?`${nOut} article${nOut>1?'s':''} épuisé${nOut>1?'s':''} en ce moment`:'Tout est disponible'} · touchez le bouton pour changer, modifiez le prix puis validez.</div></div></header>
+ <main class="wrap">${body||'<p class="empty">Aucun article.</p>'}</main><footer class="wrap">Les changements apparaissent tout de suite sur le menu des clients.<br>Ishrak QR Menu</footer>`;
+ if(keepFocus){const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+function rerender(){const y=scrollY;view();scrollTo(0,y)}
+async function enter(pin){
+ try{
+  const ok=await rpc('check_pin',{p_restaurant:RID,p_pin:pin});
+  if(!ok){PIN='';try{localStorage.removeItem('dm-admin-pin')}catch(e){}loginView('Code incorrect (ou trop d’essais, réessayez dans 15 min).');return}
+  PIN=pin;try{localStorage.setItem('dm-admin-pin',pin)}catch(e){}
+  await load();view();live();
+ }catch(e){loginView('Pas de connexion. Vérifiez internet et réessayez.')}
+}
+let chan=null;
+function live(){
+ if(chan||!window.supabase)return;
+ try{chan=window.supabase.createClient(SB_URL,SB_KEY).channel('admin-'+RID)
+  .on('postgres_changes',{event:'*',schema:'public',table:'menu_status',filter:'restaurant=eq.'+RID},p=>{if(p.new&&p.new.item_id){applyRow(p.new);if(!document.activeElement||!document.activeElement.matches('.pr input'))rerender()}})
+  .subscribe(st=>{isLive=st==='SUBSCRIBED';const l=document.querySelector('.live');if(l){l.className='live'+(isLive?' on':'');l.lastChild.textContent=isLive?'En direct':'Connexion…'}})}catch(e){}
+}
+async function toggle(id,btn){
+ const now=!SOLD.has(id);btn.disabled=true;
+ try{const ok=await rpc('set_sold_out',{p_restaurant:RID,p_item:id,p_sold:now,p_pin:PIN});if(ok!==true)throw new Error('pin');
+  now?SOLD.add(id):SOLD.delete(id);rerender();toast(now?'Marqué épuisé':'De nouveau disponible')}
+ catch(e){btn.disabled=false;toast('Erreur, rien n’a changé. Réessayez.',true)}
+}
+async function savePrice(inp){
+ const id=inp.dataset.id,def=inp.dataset.def===''?null:+inp.dataset.def;
+ const raw=inp.value.trim().replace(',','.');
+ const cur=PRICE.has(id)?PRICE.get(id):def;
+ let val=raw===''?def:Number(raw);
+ if(raw!==''&&(!isFinite(val)||val<0||val>999)){toast('Prix invalide',true);inp.value=fr(cur);return}
+ if(val!=null)val=Math.round(val*100)/100;
+ if(val===cur){inp.value=fr(cur);return}
+ const send=val===def?null:val;
+ inp.disabled=true;
+ try{const ok=await rpc('set_price',{p_restaurant:RID,p_item:id,p_price:send,p_pin:PIN});if(ok!==true)throw new Error('pin');
+  send==null?PRICE.delete(id):PRICE.set(id,send);rerender();toast(send==null?'Prix de la carte rétabli':'Prix enregistré : '+fr(val)+' €')}
+ catch(e){inp.disabled=false;inp.value=fr(cur);toast('Erreur, prix non enregistré.',true)}
+}
+document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();const p=$('#pin').value.trim();if(p)enter(p)}});
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const tb=t.closest('[data-tab]');if(tb){tab=tb.dataset.tab;q='';view();scrollTo(0,0);return}
+ const sw=t.closest('[data-sw]');if(sw){toggle(sw.dataset.sw,sw);return}
+ if(t.closest('#out')){PIN='';try{localStorage.removeItem('dm-admin-pin')}catch(x){}loginView();return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;rerender()}});
+document.addEventListener('change',e=>{if(e.target.id==='oo'){onlyOut=e.target.checked;rerender()}else if(e.target.matches('.pr input'))savePrice(e.target)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.pr input')){e.preventDefault();e.target.blur()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PIN)load().then(()=>{if(!document.activeElement||!document.activeElement.matches('.pr input'))rerender()}).catch(()=>{})});
+if(PIN)enter(PIN);else loginView();
+}
+</script>
+</body>
+</html>
