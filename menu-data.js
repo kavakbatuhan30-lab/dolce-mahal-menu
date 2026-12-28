@@ -63,15 +63,15 @@ const DES=[
  {id:'classic',lay:'list',items:[S('Crème brûlée',5.9,'','brulee'),S('Tiramisu',4.9,'','tiramisu'),S('Tarte du jour',6.9),S('Moelleux au chocolat',5.9,'','moelleux'),S('Cup Dubaï',7.9),S('Salade de fruits',8.9)]},
 ];
 const DRK=[
- {id:'hot',lay:'list',banner:'bn_hot',items:[S('Expresso',2.5),S('Café au lait',2.5),S('Cappuccino',3),S('Latte macchiato',3),S('Chocolat chaud',3.5),S('Thé à la menthe',2.5),S('Matcha latte',4.5),S('Ube latte',4.5)],
+ {id:'hot',lay:'list',banner:'bn_hot',items:[S('Expresso',3),S('Café au lait',4),S('Cappuccino',4),S('Latte macchiato',3),S('Chocolat chaud',4),S('Thé à la menthe',3.5),S('Matcha latte',5),S('Ube latte',5)],
   extras:[['sirop vanille, sirop caramel, sirop noisette',1],['sirop chocolat blanc',0.7],['sirop coco',0.7],['chantilly',0.5]]},
  {id:'iced',lay:'list',items:[S('Ice americano',4),S('Ice latte',4.5,'','g_latte'),S('Ice matcha',5.5),S('Ice matcha mangue',7),S('Ice ube',5.5),S('Ube coco',6.5)],
   extras:[['sirop vanille, sirop caramel, sirop noisette',1],['sirop chocolat blanc',0.7],['sirop coco',0.7],['chantilly',0.5]]},
- {id:'mojito',lay:'list',banner:'bn_mojito',items:[S('Menthe-citron',6.5),S('Violette',6.5),S('Fraise',6.5),S('Passion',6.5),S('Bubble gum',6.5)]},
- {id:'mocktail',lay:'list',items:[S('Piña colada',8.5),S('Passion',8.5),S('Flamenco',8.5)]},
- {id:'smoothie',lay:'list',banner:'bn_smoothie',items:[S('Jus d’orange',4.9),S('King',5.9,'orange, mangue, ananas, banane, passion'),S('Dolcezza',5.9,'mangue, fraises, citron, menthe'),S('Caliente',6.9,'pastèque, fraise, orange'),S('Phuket',5.9,'orange, fraise, ananas'),S('Hawaï',5.9,'orange, mangue, ananas, coco'),S('Marbella',5.9,'orange, mangue, fraise, banane'),S('Costa Rica',5.9,'orange, ananas, citron, menthe'),S('Fresh Tek',5.9,'mangue, gingembre, citron'),S('Rio',5.9,'fraise, mangue, vanille'),S('Tokyo',4.9,'fraise, banane, vanille'),S('Havana',5.9,'orange, ananas, banane, citron'),S('Marrakech',5.9,'orange, mangue, banane, vanille, dattes, amandes'),S('Antalya',5.9,'orange, fraise, banane')]},
+ {id:'mojito',lay:'list',banner:'bn_mojito',items:[S('Menthe-citron',7),S('Violette',7),S('Fraise',7),S('Passion',7),S('Bubble gum',7)]},
+ {id:'mocktail',lay:'list',items:[S('Piña colada',9),S('Passion',9),S('Flamenco',9)]},
+ {id:'smoothie',lay:'list',banner:'bn_smoothie',items:[S('Jus d’orange',4.9),S('King',6,'orange, mangue, ananas, banane, passion'),S('Dolcezza',6,'mangue, fraises, citron, menthe'),S('Caliente',7,'pastèque, fraise, orange'),S('Phuket',6,'orange, fraise, ananas'),S('Hawaï',6,'orange, mangue, ananas, coco'),S('Marbella',6,'orange, mangue, fraise, banane'),S('Costa Rica',6,'orange, ananas, citron, menthe'),S('Fresh Tek',6,'mangue, gingembre, citron'),S('Rio',6,'fraise, mangue, vanille'),S('Tokyo',6,'fraise, banane, vanille'),S('Havana',6,'orange, ananas, banane, citron'),S('Marrakech',6,'orange, mangue, banane, vanille, dattes, amandes'),S('Antalya',6,'orange, fraise, banane')]},
  {id:'milk',lay:'list',banner:'bn_milk',items:[S('Vanille',4.9),S('Fraise & banane',5.9,'','g_straw'),S('Bueno',5.9,'','g_choco'),S('Oreo',5.9),S('Spéculoos',5.9),S('Avocat',5.9),S('Avocat & banane',5.9)]},
- {id:'royal',lay:'list',items:[S('Vanaccino',6.9,'cappuccino, vanille, caramel beurre salé'),S('Pecan bliss',6.9,'noix de pécan, caramel beurre salé, vanille'),S('Bueno blanco',5.9),S('Raffaello',6.9),S('Zahzah',6.9,'avocat, banane, amandes, dattes')]},
+ {id:'royal',lay:'list',items:[S('Vanaccino',7,'cappuccino, vanille, caramel beurre salé'),S('Pecan bliss',7,'noix de pécan, caramel beurre salé, vanille'),S('Bueno blanco',7),S('Raffaello',7),S('Zahzah',7,'avocat, banane, amandes, dattes')]},
  {id:'soft',lay:'list',banner:'bn_soft',items:[S('Palescola',2.5),S('Sprite',2.5),S('Iced tea pêche',2.5),S('Oasis',2.5),S('Capri-Sun',2.5),S('Schweppes agrumes',2.5),S('Eau plate',2.5),S('Eau pétillante',2.5)]}
 ];
 const BUILD=[
